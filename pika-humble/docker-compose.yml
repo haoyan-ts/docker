@@ -1,0 +1,104 @@
+services:
+  # ROS Humble development environment
+  ros-humble:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    stdin_open: true
+    tty: true
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+    volumes:
+      # Mount workspace for development
+      - .:/app
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # Mount ROS workspace
+      - ./ros_ws:/home/ros/ros_ws
+    networks:
+      - ros-network
+    restart: unless-stopped
+    command: /bin/bash
+
+  ros-humble-pika:
+    image: ts/pika:humble-latest
+    network_mode: "host"
+    shm_size: '4g'
+    privileged: true
+    environment:
+      - DISPLAY=${DISPLAY}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /dev:/dev
+    stdin_open: true
+    tty: true
+    command: bash
+    profiles:
+      - pika
+
+  
+  ros-humble-pika-teleop:
+    image: ts/pika:humble-teleop
+    network_mode: "host"
+    shm_size: '4g'
+    privileged: true
+    environment:
+      - DISPLAY=${DISPLAY}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /dev:/dev
+    stdin_open: true
+    tty: true
+    command: bash
+    profiles:
+      - pika-teleop
+
+  # Gazebo simulation (optional)
+  gazebo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    stdin_open: true
+    tty: true
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+      - GAZEBO_MODEL_PATH=/home/ros/gazebo_models
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./gazebo_models:/home/ros/gazebo_models
+    networks:
+      - ros-network
+    depends_on:
+      - ros-humble
+    command: gazebo
+    profiles:
+      - simulation
+
+  # RViz visualization (optional)
+  rviz:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    stdin_open: true
+    tty: true
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./rviz_configs:/home/ros/rviz_configs
+    networks:
+      - ros-network
+    depends_on:
+      - ros-humble
+    command: rviz2
+    profiles:
+      - visualization
+
+volumes:
+  ros_workspace:
+
+networks:
+  ros-network:
+    driver: bridge

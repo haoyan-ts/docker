@@ -1,0 +1,50 @@
+# docker-compose.yml
+# This file is the equivalent of the following docker run command:
+# docker run --net=host --shm-size=4096m -e DISPLAY -v /tmp/.X11-unix/X0:/tmp/.X11-unix/X0 --privileged -v /dev:/dev -i -t ts:pika-latest bash
+
+# version: '3.8' # Specifies the version of the Docker Compose file format
+
+services:
+  pika:
+    # --- Image ---
+    # The Docker image to use for creating the container.
+    image: ts/pika:noetic-latest
+
+    # --- Networking ---
+    # Configures the container to use the host's network stack.
+    # This is equivalent to --net=host in the docker run command.
+    network_mode: "host"
+
+    # --- Shared Memory ---
+    # Sets the size of /dev/shm. The format is <number><unit>.
+    # '4g' is equivalent to --shm-size=4096m.
+    shm_size: '4g'
+
+    # --- Privileged Mode ---
+    # Gives the container extended privileges, similar to root on the host.
+    # This is equivalent to the --privileged flag.
+    privileged: true
+
+    # --- Environment Variables ---
+    # Passes environment variables to the container.
+    # This is equivalent to the -e DISPLAY flag.
+    environment:
+      - DISPLAY=${DISPLAY}
+
+    # --- Volumes ---
+    # Mounts host paths or named volumes into the container.
+    # This mirrors the -v flags from your command.
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /dev:/dev
+
+    # --- Interactivity ---
+    # Corresponds to the -i flag (keeps STDIN open).
+    stdin_open: true
+    # Corresponds to the -t flag (allocates a pseudo-TTY).
+    tty: true
+
+    # --- Command ---
+    # Overrides the default command for the container.
+    command: bash
+
