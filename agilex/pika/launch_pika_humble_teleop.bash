@@ -10,7 +10,7 @@ if [ -n "$(docker ps -a -q)" ]; then
    docker container rm -f $(docker ps -a -q) >/dev/null 2>&1
 fi
 
-cd ~/docker/pika-humble || { echo "Error: Directory ~/docker not found. Aborting."; exit 1; }
+cd ~/repo/ts-docker-env/agilex/pika/pika-humble || { echo "Error: Directory ~/docker not found. Aborting."; exit 1; }
 docker compose up ros-humble-pika-teleop -d >/dev/null 2>&1
 
 CONTAINER_ID=$(docker compose ps -q | head -n 1)
@@ -39,6 +39,7 @@ tmux split-window -h -t $SESSION_NAME:Pika-Nodes.0
 tmux send-keys -t $SESSION_NAME:Pika-Nodes.1 "$DOCKER_CMD" C-m
 tmux send-keys -t $SESSION_NAME:Pika-Nodes.1 "source ~/miniforge3/bin/activate" C-m
 tmux send-keys -t $SESSION_NAME:Pika-Nodes.1 "conda activate pika" C-m
+tmux send-keys -t $SESSION_NAME:Pika-Nodes.1 "export PYTHONPATH=$PYTHONPATH:/home/ros/miniforge3/envs/pika/lib/python3.10/site-packages" C-m
 tmux send-keys -t $SESSION_NAME:Pika-Nodes.1 "cd ~/pika_ros" C-m
 tmux send-keys -t $SESSION_NAME:Pika-Nodes.1 "ros2 launch pika_remote_piper teleop_rand_single_piper.launch.py"
 
